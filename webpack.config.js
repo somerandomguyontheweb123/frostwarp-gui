@@ -37,9 +37,10 @@ const base = {
             : "cheap-module-source-map"),
     devServer: {
         hot: true,
-        contentBase: path.resolve(__dirname, "build"),
+        static: {
+            directory: path.resolve(__dirname, "build")
+        },
         host: "0.0.0.0",
-        disableHostCheck: true,
         compress: true,
         port: process.env.PORT || 8601,
         headers: {
@@ -158,7 +159,13 @@ const base = {
                 },
             ],
         }),
+        new webpack.ProvidePlugin({
+            Buffer: ['buffer', 'Buffer'],
+        }),
     ],
+    snapshot: {
+        managedPaths: [],
+    }
 };
 
 if (!process.env.CI) {
@@ -203,7 +210,7 @@ module.exports = [
         },
         plugins: base.plugins.concat([
             new webpack.DefinePlugin({
-                "process.env.NODE_ENV": `"${process.env.NODE_ENV}"`,
+                //"process.env.NODE_ENV": `"${process.env.NODE_ENV}"`,
                 "process.env.DEBUG": Boolean(process.env.DEBUG),
                 "process.env.ENABLE_SERVICE_WORKER": JSON.stringify(
                     process.env.ENABLE_SERVICE_WORKER || "",
